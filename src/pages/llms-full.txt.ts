@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { getPublishedStories } from '../lib/stories';
+import { getPublishedDevlog } from '../lib/devlog';
 import type { APIContext } from 'astro';
 import { localizePath } from '../i18n/ui';
 
@@ -17,6 +18,9 @@ export async function GET(context: APIContext) {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
 
+  // 개발 일지(/devlog/)도 같은 게이트를 거친 발행본만 포함한다.
+  const devlog = await getPublishedDevlog();
+
   const render = (p: { data: any; body?: string; id: string }, base: string, section: string) => {
     const url = `${site}${localizePath(`${base}/${p.id}/`, p.data.lang)}`;
     return `# ${p.data.title}
@@ -30,6 +34,7 @@ ${p.body ?? ''}`;
   const sections = [
     ...published.map((p) => render(p, '/blog', 'engineering')),
     ...stories.map((p) => render(p, '/stories', 'stories')),
+    ...devlog.map((p) => render(p, '/devlog', 'devlog')),
   ].join('\n\n---\n\n');
 
   const body = `# Ascendy Engineering — full content dump for LLMs

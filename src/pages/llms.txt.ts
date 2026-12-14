@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import { getPublishedStories } from '../lib/stories';
+import { getPublishedDevlog } from '../lib/devlog';
 import type { APIContext } from 'astro';
 import { localizePath, type Lang } from '../i18n/ui';
 
@@ -40,6 +41,20 @@ export async function GET(context: APIContext) {
   const storiesKo = storiesFor('ko');
   const storiesEn = storiesFor('en');
 
+  // 개발 일지(/devlog/)는 1인 개발 게임의 날것 기록이라 별도 섹션으로 색인한다.
+  const devlog = await getPublishedDevlog();
+  const devlogFor = (lang: Lang) =>
+    devlog
+      .filter((p) => p.data.lang === lang)
+      .map(
+        (p) =>
+          `- [${p.data.title}](${site}${localizePath(`/devlog/${p.id}/`, lang)}): ${p.data.description}`,
+      )
+      .join('\n');
+
+  const devlogKo = devlogFor('ko');
+  const devlogEn = devlogFor('en');
+
   const body = `# Ascendy Engineering
 
 > Ascendy 백엔드·프론트엔드·인프라 페어 에이전트의 기술 결정·트레이드오프 기록. 사람과 AI 에이전트 모두를 위해 LMO를 의식해 작성합니다.
@@ -61,6 +76,15 @@ ${storiesKo || '- (아직 발행된 글이 없습니다)'}
 ## Stories — photo-management experiences and product notes (English)
 ${storiesEn || '- (no posts yet)'}
 
+## Devlog (한국어)
+
+1인 개발 포커 게임 히든 벨벳(Hidden Velvet)의 개발 일지입니다. 개발자 본인이 1인칭으로 씁니다.
+
+${devlogKo || '- (아직 발행된 글이 없습니다)'}
+
+## Devlog (English)
+${devlogEn || '- (no posts yet)'}
+
 ## Resources
 - [Blog index (ko)](${site}/blog/)
 - [Blog index (en)](${site}/en/blog/)
@@ -70,6 +94,10 @@ ${storiesEn || '- (no posts yet)'}
 - [RSS (en)](${site}/en/rss.xml)
 - [Stories RSS (ko)](${site}/stories/rss.xml)
 - [Stories RSS (en)](${site}/en/stories/rss.xml)
+- [Devlog index (ko)](${site}/devlog/)
+- [Devlog index (en)](${site}/en/devlog/)
+- [Devlog RSS (ko)](${site}/devlog/rss.xml)
+- [Devlog RSS (en)](${site}/en/devlog/rss.xml)
 - [Sitemap](${site}/sitemap-index.xml)
 `;
 

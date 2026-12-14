@@ -12,6 +12,7 @@ export const ui = {
     navPosts: '글',
     navProjects: '프로젝트',
     navStories: '이야기',
+    navDevlog: 'Devlog',
     navAbout: '소개',
     navRss: 'RSS',
     // 본 서비스로 나가는 외부 링크. 헤더 워드마크("Ascendy")와 헷갈리지 않게
@@ -27,6 +28,10 @@ export const ui = {
     storiesLead:
       '사진을 다시 찾고 활용하는 문제에 대한 기록입니다. 실제로 겪은 사진 관리 경험, 제품을 만들며 발견한 문제와 바꾼 것들, 그리고 사진 정리에 도움이 되는 안내를 씁니다.',
     storiesFeed: '이야기 RSS 구독',
+    devlogTitle: 'Devlog',
+    devlogLead:
+      '1인 개발 포커 게임 히든 벨벳(Hidden Velvet)을 만들고 알리면서 쓰는 개발 일지입니다. 잘 안 된 것과 숫자를 그대로 적습니다.',
+    devlogFeed: 'Devlog RSS 구독',
     footer: 'Static site, AI crawlers welcome.',
     tags: 'Tags',
     switchLabel: 'EN',
@@ -36,6 +41,7 @@ export const ui = {
     navPosts: 'Posts',
     navProjects: 'Projects',
     navStories: 'Stories',
+    navDevlog: 'Devlog',
     navAbout: 'About',
     navRss: 'RSS',
     navService: 'ascendy.ai ↗',
@@ -49,6 +55,10 @@ export const ui = {
     storiesLead:
       "Notes on finding and using the photos you already have — real photo-management experiences, problems found while building the product and what changed because of them, and practical guides.",
     storiesFeed: 'Subscribe to the Stories RSS',
+    devlogTitle: 'Devlog',
+    devlogLead:
+      'A solo dev diary from making and promoting Hidden Velvet, a poker game. Real numbers, including the stuff that did not work.',
+    devlogFeed: 'Subscribe to the Devlog RSS',
     footer: 'Static site, AI crawlers welcome.',
     tags: 'Tags',
     switchLabel: '한국어',
@@ -83,6 +93,13 @@ export function buildStoryAlternates(
   versions: { id: string; lang: Lang }[],
 ): { lang: Lang; url: string }[] {
   return buildAlternates(versions, '/stories');
+}
+
+// 개발 일지(`/devlog/`) 판. 규칙은 위와 같다.
+export function buildDevlogAlternates(
+  versions: { id: string; lang: Lang }[],
+): { lang: Lang; url: string }[] {
+  return buildAlternates(versions, '/devlog');
 }
 
 function buildAlternates(
