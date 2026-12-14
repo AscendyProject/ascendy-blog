@@ -34,10 +34,11 @@ const { Content } = await render(post);
   tags={post.data.tags}
   category={post.data.category}
   canonical={post.data.canonical}
+  heroImage={post.data.heroImage?.src}
   lang={post.data.lang}
   alternates={alternates}
   siteName="Ascendy"
-  feedPath="/en/devlog/rss.xml"
+  feedPath="/devlog/rss.xml"
   feedTitle="Hidden Velvet Devlog"
 >
   <Content />
