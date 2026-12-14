@@ -149,4 +149,37 @@ const stories = defineCollection({
       }),
 });
 
-export const collections = { blog, stories };
+// 개발 일지(Devlog) Content Collection. 경로 `/devlog/`.
+//
+// 1인 개발자(kitamura)가 1인칭 단수로 쓰는 날것의 기록이다. 기술 블로그의
+// TL;DR 강제와 "우리" 화자 규칙은 적용하지 않는다(docs/editorial-policy.md "Devlog 예외").
+// redaction 게이트(draft, redactionReviewed)는 다른 컬렉션과 같다.
+const devlog = defineCollection({
+  loader: glob({ pattern: CONTENT_GLOB, base: './src/content/devlog' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().min(8).max(120),
+      description: z.string().min(40).max(220),
+      pubDate: z.coerce.date(),
+      updatedDate: z.coerce.date().optional(),
+      author: z.string().default('kitamura'),
+
+      tags: z.array(z.string()).min(1),
+      // 연재 구분용 자유 문자열(예: "promo-diary"). 글 상단 라벨로 표시된다.
+      category: z.string().min(1).default('devlog'),
+
+      lang: z.enum(['ko', 'en']).default('ko'),
+      // ko/en 판을 짝짓는 키. 짝이 있으면 hreflang 상호 링크가 걸린다.
+      translationKey: z.string().optional(),
+
+      draft: z.boolean().default(false),
+
+      heroImage: image().optional(),
+      heroImageAlt: z.string().optional(),
+      canonical: z.string().url().optional(),
+
+      redactionReviewed: z.boolean().default(false),
+    }),
+});
+
+export const collections = { blog, stories, devlog };
