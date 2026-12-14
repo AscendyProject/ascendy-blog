@@ -56,7 +56,7 @@
    하나씩 통과시킨다. 통과 못한 항목이 하나라도 있으면 머지 차단.
 4. 블로그팀 Codex가 **리뷰어** — 동일 cmux workspace에서 독립적으로 검수
    ([`AGENTS.md`](./AGENTS.md)).
-5. 사용자(사람)가 머지 = 즉시 Cloudflare Pages 배포.
+5. 사용자 또는 사용자가 위임한 Claude(오케스트레이터)가 머지 = 즉시 Cloudflare Pages 배포.
 
 세 가지 거버넌스 문서가 binding이다 — 이 `CLAUDE.md`, `editorial-policy.md`,
 `redaction-checklist.md`. 비단조로운 콘텐츠 작업이라도 위 세 문서를 먼저
@@ -125,7 +125,7 @@ cp src/content/blog/_template.md src/content/blog/<slug>.md
    `firebase-service-account.json`, VCR 비공개 이미지 태그, 사내 호스트명
    — 이들의 **내용**을 본문/코드 블록에 옮기는 것 금지. 추상화·일반화
    후에만 게재.
-5. **PR + 사람 머지**. main으로 직접 push 금지. 브랜치 명 `post/<slug>`,
+5. **PR + 사용자 또는 위임받은 Claude 머지**. main으로 직접 push 금지. 브랜치 명 `post/<slug>`,
    `chore/<topic>`, `docs/<topic>`.
 6. **Cloudflare 콘솔/`wrangler` 명령은 사람만**. `wrangler deploy`,
    `wrangler r2 ...`, Cloudflare Pages 환경변수 수정, DNS 변경, robots.txt
@@ -179,8 +179,9 @@ cp src/content/blog/_template.md src/content/blog/<slug>.md
 
 - `wrangler deploy`, `wrangler delete`, `wrangler r2 ...`, `wrangler secret put`
   — 모두 사용자.
-- `gh pr merge`, `git push --force` to main, GitHub repo 설정 변경
+- `git push --force` to main, GitHub repo 설정 변경
   (visibility, branch protection) — 모두 사용자.
+- `gh pr merge`는 사용자, 또는 사용자 위임(2026-12-14)을 받은 Claude만. 아래 「Claude 머지 조건」 참고.
 - `npm publish` (이 repo는 publish 대상이 아님).
 - 인테이크 원본의 **무가공 복붙**으로 게시. 반드시 redaction + 편집 후 게재.
 - 시크릿/토큰/사내 호스트명/실 IP/실 클러스터 이름의 본문 노출.
@@ -231,7 +232,14 @@ PR 본문에 위 검증 결과를 한 줄씩 적는다. 통과 못한 항목이 
 - 외부 인용 가능성, redaction 위험, SEO/LMO 효과를 함께 평가.
 - Claude/Codex가 끝까지 갈리면 둘의 의견을 모두 보존.
 
-merge는 사용자만. `gh pr merge`는 어떤 에이전트도 실행하지 않는다.
+merge는 사용자, 또는 사용자가 위임한 Claude만 한다(2026-12-14 사용자 결정). Codex와 그 밖의 에이전트는 머지하지 않는다.
+
+### Claude 머지 조건
+- 모든 CI(Cloudflare Pages, build-and-scan, gitleaks)가 통과하고 PR이 MERGEABLE일 것.
+- 포스트는 `draft: false`, redaction 체크리스트 통과(`redactionReviewed: true`).
+- 메타/정책 PR은 Codex 리뷰를 요청한 뒤 머지한다(사용자가 즉시 머지를 지시하면 리뷰 결과는 머지 후 반영).
+- 머지 방식은 기존과 같은 merge commit(`gh pr merge --merge`).
+- 머지 후 라이브 URL이 200을 돌려주는지 확인하고 사용자에게 보고한다.
 
 ## Pair with Codex (calibration window)
 
@@ -303,7 +311,7 @@ git에 남긴다.
 
 - 브랜치: `docs/<topic>` 또는 `chore/<topic>`
 - Codex 리뷰 mandatory (calibration window)
-- 사용자 머지
+- 사용자 또는 위임받은 Claude 머지
 
 콘텐츠 PR과 메타 PR을 한 묶음으로 보내지 않는다.
 

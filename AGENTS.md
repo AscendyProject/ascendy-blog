@@ -109,7 +109,7 @@ Codex는 코드/콘텐츠를 직접 생산하지 않는다 — 단, Claude가 �
 
 `CLAUDE.md`의 Hard rules 1~8은 Codex도 동일하게 따른다. 추가:
 
-- **머지 권한 없음**. `gh pr merge`, `git push origin main` 금지.
+- **머지 권한 없음**. `gh pr merge`, `git push origin main` 금지. (머지는 사용자 또는 사용자가 위임한 Claude만, 2026-12-14)
 - **PR을 자기 손으로 닫지 않는다**. 의견은 댓글/리뷰로, 닫는 행위는
   사용자/Claude/제안자가.
 - **인테이크 원본을 임의 수정 금지**. 인테이크는 3팀의 산출물 — 블로그팀
